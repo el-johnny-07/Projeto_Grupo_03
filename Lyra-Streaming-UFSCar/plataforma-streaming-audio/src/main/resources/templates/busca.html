@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+
+<head>
+	<title th:text="#{nav.search}">Buscar</title>
+</head>
+
+<body>
+	<section layout:fragment="corpo">
+		<h1 class="page-title" th:text="#{nav.search}">Buscar</h1>
+		<form class="row g-2 mb-4" th:action="@{/busca}" method="get">
+			<div class="col-md-4"><input type="search" name="q" class="form-control" th:value="${q}" th:placeholder="#{search.placeholder}" /></div>
+			<div class="col-md-3">
+				<select name="categoria" class="form-select">
+					<option value="" th:text="#{category.allplural}">Todas</option>
+					<option value="MUSICA" th:selected="${categoria != null and categoria.name() == 'MUSICA'}" th:text="#{category.music}"></option>
+					<option value="PODCAST" th:selected="${categoria != null and categoria.name() == 'PODCAST'}" th:text="#{category.podcast}"></option>
+				</select>
+			</div>
+			<div class="col-md-3"><input type="search" name="tag" class="form-control" th:value="${tag}" th:placeholder="#{search.tag}" /></div>
+			<div class="col-md-2 d-flex gap-2">
+				<button type="submit" class="btn btn-success flex-fill" th:text="#{search.submit}">Buscar</button>
+				<a class="btn btn-outline-secondary" th:href="@{/busca}" th:title="#{search.clear}"><i class="bi bi-x-lg"></i></a>
+			</div>
+		</form>
+
+		<p class="small text-body-secondary" th:text="#{search.count(${resultados.size()}, ${tempoMs})}"></p>
+		<div th:if="${!resultados.isEmpty()}" class="music-grid" data-queue>
+			<th:block th:each="t : ${resultados}"><div th:replace="~{fragments/track :: card(${t})}"></div></th:block>
+		</div>
+		<div th:if="${resultados.isEmpty()}" class="text-center py-5">
+			<h2 class="h5 text-warning" th:text="#{search.none}">Nenhum resultado</h2>
+			<p class="small" th:text="#{search.try}">Experimente:</p>
+			<a th:each="term : ${ {'MPB','Podcast','FLAC','Lo-Fi'} }" class="btn btn-sm btn-outline-success me-1"
+				th:href="@{/busca(q=${term})}" th:text="${term}"></a>
+		</div>
+	</section>
+</body>
+
+</html>

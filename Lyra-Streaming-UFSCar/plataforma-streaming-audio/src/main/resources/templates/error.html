@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout-simple}">
+
+<head>
+	<title th:text="#{error.title}">Erro</title>
+</head>
+
+<body>
+	<section layout:fragment="conteudo">
+		<h2 class="h5" th:text="|#{error.title} ${status}|">Erro</h2>
+		<p class="text-body-secondary" th:text="#{error.message}"></p>
+		<a class="btn btn-success" th:href="@{/explorar}" th:text="#{error.home}">Início</a>
+	</section>
+</body>
+
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout-simple}">
+
+<head>
+	<title th:text="#{login.title}">Entrar</title>
+</head>
+
+<body>
+	<section layout:fragment="conteudo">
+		<div th:if="${param.error}" class="alert alert-danger" th:text="#{login.error}"></div>
+		<div th:if="${param.blocked}" class="alert alert-warning" th:text="#{login.blocked}"></div>
+		<div th:if="${param.logout}" class="alert alert-info" th:text="#{login.logout}"></div>
+		<form th:action="@{/login}" method="post" class="vstack gap-3">
+			<div><label class="form-label" for="email">E-mail</label>
+				<input id="email" name="email" type="email" class="form-control" autocomplete="username" required autofocus /></div>
+			<div><label class="form-label" for="password" th:text="#{login.password}">Senha</label>
+				<input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required /></div>
+			<button type="submit" class="btn btn-success" th:text="#{login.submit}">Entrar</button>
+		</form>
+		<p class="small mt-3 mb-0"><span th:text="#{login.noaccount}"></span> <a th:href="@{/cadastro}" th:text="#{login.register}"></a></p>
+	</section>
+</body>
+
+</html>

@@ -1,58 +1,78 @@
-# Lyra UFSCar — Plataforma Integrada de Streaming e Compartilhamento de Áudio Gratuito
+# Lyra UFSCar — Plataforma de Streaming e Compartilhamento de Áudio Gratuito
 
-**Universidade Federal de São Carlos (UFSCar)**  
-**Centro de Ciências Exatas e de Tecnologia — Departamento de Engenharia Elétrica**  
-**Disciplina:** Tópicos em Engenharia de Software  
-**Docente Responsável:** Prof. Dr. Delano Medeiros Beder  
-**Integrantes do Grupo 03:**
-- João Pedro Elias (RA: 824565)
-- Patrick Ladeira Kachan (RA: 769211)
-- Tiago Felix Carrare (RA: 800149)
+**Universidade Federal de São Carlos (UFSCar)** — Disciplina: Tópicos em Engenharia de Software
+**Docente:** Prof. Dr. Delano Medeiros Beder
+
+**Grupo 03:** João Pedro Elias (824565) · Patrick Ladeira Kachan (769211) · Tiago Felix Carrare (800149)
 
 ---
 
-## 1. Padrão Arquitetural MVC (Model-View-Controller) e Persistência JPA
+## 1. Arquitetura (MVC em camadas)
 
-O projeto está organizado rigorosamente em camadas seguindo o padrão **MVC com Spring Boot 3.2.5**:
+```
+Navegador ──► Controller ──► Service (spec/impl, @Transactional) ──► DAO (Spring Data JPA) ──► MySQL
+                 │
+                 └──► View (Thymeleaf + layout dialect + fragmentos)
+```
 
-1. **Camada de Visão (`src/main/resources/templates/index.html` — Thymeleaf + i18n + Temas):**
-   - Renderizada pelo motor **Thymeleaf** com suporte nativo a internacionalização (`messages_pt.properties` e `messages_en.properties`) e alternância instantânea entre **Português (`PT-BR`)** e **Inglês (`EN-US`)**, além de **Tema Claro (Light)** e **Tema Escuro (Dark)**.
-   - Preserva a instância do reprodutor de áudio ativa durante toda a navegação (`RNF001`).
-2. **Camada de Controladores (`br.ufscar.streaming.controller`):**
-   - `WebMvcController.java` (`@Controller`): processa as rotas de página, resolve o idioma ativo e popula o objeto `Model` do Thymeleaf.
-   - `ApiController.java` (`@RestController`): processa operações assíncronas para os casos de uso `UC01` a `UC09`.
-3. **Camada de Domínio e Serviço (`br.ufscar.streaming.domain` e `br.ufscar.streaming.service`):**
-   - Entidades JPA documentadas via Javadoc: `User`, `ArtistProfile`, `Album`, `AudioTrack`, `Playlist`, `PlayHistory`, `AbuseReport`, `AuditLog` e enumerações de domínio.
-   - `PlatformService.java`: implementa hash BCrypt (`RNF006`), URLs assinadas HMAC-SHA256 (`RNF005`), validação de upload lossless/capa `1400×1400` (`RF005`, `RF006`), síntese de streaming WAV (`RF012`, `RF014`), busca indexada `<400ms` (`RNF004`) e backup diário (`RNF009`).
-4. **Camada de Persistência (`br.ufscar.streaming.repository` — Spring Data JPA):**
-   - Repositórios tipados integrados ao banco relacional H2 embarcado (`./data/streamingdb`).
+| Camada | Pacote / local | Responsabilidade |
+|---|---|---|
+| **View** | `resources/templates` | Páginas Thymeleaf renderizadas **no servidor** a partir do `Model` (nada fixo no HTML). `layout.html` + `fragments/` (cabeçalho, menu por papel, player, alertas, cartão de faixa). |
+| **Controller** | `controller` | Um `@Controller` MVC por funcionalidade. Só conhecem **serviços** (`@Autowired`), nunca DAOs. |
+| **Service** | `service.spec` / `service.impl` | Interfaces + implementações. Regras de negócio e **controle de transação**. Só os serviços acessam os DAOs. |
+| **DAO** | `dao` | Interfaces `I*DAO` (Spring Data JPA). Busca do catálogo roda no banco (`Specification`). |
+| **Domain** | `domain` | Entidades JPA e enums. |
+| **Security** | `config/WebSecurityConfig`, `security` | Spring Security: login por e-mail, BCrypt, RBAC por papel, CSRF. |
+
+Os componentes são conectados por **injeção de dependências** (`@Autowired`). O único `@RestController` é o `MediaController`, que entrega **mídia** (URL assinada, áudio, imagens e registro de audição) ao elemento `<audio>` — não é uma API de dados para uma SPA.
+
+### Controle de acesso por papéis
+
+| Rota | Papéis |
+|---|---|
+| `/explorar`, `/busca`, `/biblioteca`, `/artistas`, `/conta`, `/denuncias/**` | qualquer usuário autenticado |
+| `/estudio/**`, `/telemetria/**`, `/artistas/novo`, `/artistas/*/albuns` | `CRIADOR`, `ADMINISTRADOR` |
+| `/moderacao/**` | `MODERADOR`, `ADMINISTRADOR` |
+| `/admin/**` | `ADMINISTRADOR` |
+
+Alterações de papel/bloqueio feitas pelo administrador valem já na próxima requisição (`SessionRefreshFilter`). O menu lateral também só exibe o que o papel permite (`sec:authorize`); a proteção real é feita no servidor.
+
+### Player persistente
+O player fica fora da área trocada na navegação. `static/js/player.js` faz uma navegação "suave": busca a página **já renderizada pelo servidor** e substitui só `#app-content`/`#app-sidebar`, para o áudio não ser interrompido (RNF001). Se algo falhar, o navegador navega normalmente; ao recarregar, fila e posição são restauradas (`sessionStorage`).
 
 ---
 
-## 2. Como Executar a Aplicação e os Testes no VS Code
+## 2. Como executar
 
-### Executar a Plataforma Web
-1. Abra a pasta `plataforma-streaming-audio` no **VS Code**.
-2. Pressione **`F5`** (ou clique em *Run > Start Debugging* na configuração **"Executar Plataforma Streaming MVC (Spring Boot)"**).
-3. Acesse `http://localhost:8080` (ou `http://localhost:8080/?lang=en` para iniciar diretamente em inglês).
+**Requisitos:** Java 17+, Maven 3.9+ e Docker (para o MySQL).
 
-### Executar os Testes Unitários e de Sistema
-- **Pela interface do VS Code:** Abra o ícone de tubo de ensaio (**Testing**) na barra lateral esquerda do VS Code e clique em **Run Tests** para executar:
-  - `PlatformServiceUnitTest.java` (7 Testes Unitários JUnit 5 + Mockito)
-  - `StreamingSystemIntegrationTest.java` (5 Testes de Sistema Ponta a Ponta com `@SpringBootTest` e `MockMvc`)
-- **Via terminal Maven:**
-  ```bash
-  mvn test
-  ```
+```bash
+docker compose up -d          # sobe o MySQL 8 (banco "lyra", usuário root/root)
+mvn spring-boot:run           # http://localhost:8080
+```
 
-### Publicar um arquivo de áudio
+Configuração por variáveis de ambiente (valores padrão entre parênteses):
+`DB_URL`, `DB_USER` (root), `DB_PASSWORD` (root), `STREAM_HMAC_SECRET`, `AUDIO_DIR` (`./data/audio`), `BACKUP_DIR` (`./data/backups`), `SEED_ENABLED` (`true`).
+**Em produção:** defina `STREAM_HMAC_SECRET`, desligue o seed (`SEED_ENABLED=false`) e use `DDL_AUTO=validate`.
 
-1. Entre na sua conta. Abra **Publicar áudio** e selecione um arquivo WAV, FLAC ou MP3 de até 150 MB.
-2. Confira os metadados e, se quiser, selecione uma capa JPEG ou PNG de até 8 MB. A imagem deve ter pelo menos 1400 × 1400 px. O formulário exige bitrate declarado de pelo menos 320 kbps para MP3.
-3. Clique em **Publicar**. A faixa fica no catálogo e você pode renomeá-la ou removê-la em **Minhas publicações**.
+### Usuários de demonstração (senha `123456`, criados pelo seed)
 
-O arquivo original fica em `./data/audio`. Os metadados e a capa ficam no banco H2. Faixas sem imagem usam o gradiente do catálogo.
+| Papel | E-mail |
+|---|---|
+| Ouvinte | `joao.ouvinte@ufscar.br` |
+| Criador | `patrick.criador@ufscar.br` |
+| Moderador | `tiago.moderador@ufscar.br` |
+| Administrador | `admin@ufscar.br` |
 
-### Conta e foto de perfil
+### Testes
+```bash
+mvn test
+```
+Usam **H2 em memória** (somente escopo de teste; `src/test/resources/application.properties`) — não precisam do MySQL.
+- `service/*Test` — unitários (JUnit 5 + Mockito) das regras de negócio.
+- `StreamingSystemIntegrationTest` — sistema (`@SpringBootTest` + `MockMvc` + `spring-security-test`): autenticação, RBAC por papel, CSRF, conteúdo vindo do banco, busca, i18n, moderação e streaming assinado.
 
-Na página inicial, entre com e-mail e senha ou clique em **Criar conta**. Depois de entrar, abra **Minha conta** e selecione uma foto JPEG ou PNG de até 8 MB em **Perfil**. O nome, a biografia, a foto e os favoritos são gravados no banco. A sessão é mantida ao recarregar enquanto o servidor estiver ativo.
+---
+
+## 3. Funcionalidades
+Cadastro/login e conta (perfil, foto, senha) · catálogo (início, busca por termo/categoria/tag) · artistas, álbuns e seguidores · biblioteca (playlists, favoritos, histórico) · estúdio do criador (upload WAV/FLAC/MP3 com validação de formato, bitrate e capa ≥ 1400×1400) · telemetria · denúncias e moderação · administração (papéis, bloqueio, auditoria, backup) · PT/EN · tema claro/escuro.

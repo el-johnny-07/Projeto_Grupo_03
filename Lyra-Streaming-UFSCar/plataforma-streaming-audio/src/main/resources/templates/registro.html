@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout-simple}">
+
+<head>
+	<title th:text="#{register.title}">Criar conta</title>
+</head>
+
+<body>
+	<section layout:fragment="conteudo">
+		<form th:action="@{/cadastro}" th:object="${registerForm}" method="post" class="vstack gap-3">
+			<div><label class="form-label" for="fullName" th:text="#{register.fullName}"></label>
+				<input id="fullName" class="form-control" th:field="*{fullName}" th:classappend="${#fields.hasErrors('fullName')} ? is-invalid" />
+				<div class="invalid-feedback" th:errors="*{fullName}"></div></div>
+			<div><label class="form-label" for="email">E-mail</label>
+				<input id="email" type="email" class="form-control" th:field="*{email}" th:classappend="${#fields.hasErrors('email')} ? is-invalid" />
+				<div class="invalid-feedback" th:errors="*{email}"></div></div>
+			<div><label class="form-label" for="password" th:text="#{login.password}"></label>
+				<input id="password" type="password" class="form-control" th:field="*{password}" th:classappend="${#fields.hasErrors('password')} ? is-invalid" />
+				<div class="invalid-feedback" th:errors="*{password}"></div></div>
+			<div><label class="form-label" for="role" th:text="#{register.role}"></label>
+				<select id="role" class="form-select" th:field="*{role}">
+					<option value="OUVINTE" th:text="#{register.role.listener}"></option>
+					<option value="CRIADOR" th:text="#{register.role.creator}"></option>
+				</select></div>
+			<button type="submit" class="btn btn-success" th:text="#{register.submit}">Criar conta</button>
+		</form>
+		<p class="small mt-3 mb-0"><a th:href="@{/login}" th:text="#{register.back}"></a></p>
+	</section>
+</body>
+
+</html>

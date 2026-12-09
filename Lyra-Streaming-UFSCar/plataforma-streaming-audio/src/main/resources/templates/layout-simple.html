@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	th:lang="${#locale.language}" data-bs-theme="dark">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title layout:title-pattern="$CONTENT_TITLE · $LAYOUT_TITLE" th:text="#{app.name}">Lyra UFSCar</title>
+	<script>
+		(function () {
+			try {
+				var t = localStorage.getItem('lyra-theme');
+				if (t) document.documentElement.setAttribute('data-bs-theme', t);
+			} catch (e) { /* armazenamento indisponível */ }
+		})();
+	</script>
+	<link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet" />
+	<link th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}" rel="stylesheet" />
+	<link th:href="@{/css/style.css}" rel="stylesheet" />
+</head>
+
+<body class="lyra-auth-page">
+	<main class="container" style="max-width: 440px">
+		<div class="text-end pt-3 small">
+			<a th:href="@{''(lang=pt)}">PT</a> · <a th:href="@{''(lang=en)}">EN</a>
+		</div>
+		<div class="card shadow-sm mt-4">
+			<div class="card-body p-4">
+				<div class="d-flex align-items-center gap-2 mb-3">
+					<span class="brand-symbol" aria-hidden="true">♪</span>
+					<h1 class="h4 m-0">Lyra</h1>
+				</div>
+				<div th:replace="~{fragments/alert :: alert}"></div>
+				<section layout:fragment="conteudo"></section>
+			</div>
+		</div>
+	</main>
+	<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+
+</html>

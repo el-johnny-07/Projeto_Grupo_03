@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<body>
+	<aside id="app-sidebar" class="lyra-sidebar" th:fragment="sidebar">
+		<a class="lyra-brand" th:href="@{/explorar}">
+			<span class="brand-symbol" aria-hidden="true">♪</span> Lyra
+		</a>
+		<nav class="lyra-nav" th:aria-label="#{nav.menu}">
+			<a th:href="@{/explorar}" th:classappend="${#strings.startsWith(currentPath, '/explorar')} ? 'active'">
+				<i class="bi bi-house-door-fill"></i> <span th:text="#{nav.discover}"></span></a>
+			<a th:href="@{/busca}" th:classappend="${#strings.startsWith(currentPath, '/busca')} ? 'active'">
+				<i class="bi bi-search"></i> <span th:text="#{nav.search}"></span></a>
+			<a th:href="@{/biblioteca}" th:classappend="${#strings.startsWith(currentPath, '/biblioteca')} ? 'active'">
+				<i class="bi bi-music-note-list"></i> <span th:text="#{nav.library}"></span></a>
+			<a th:href="@{/artistas}" th:classappend="${#strings.startsWith(currentPath, '/artistas')} ? 'active'">
+				<i class="bi bi-person-lines-fill"></i> <span th:text="#{nav.artists}"></span></a>
+
+			<div sec:authorize="hasAnyRole('CRIADOR','ADMINISTRADOR')" th:remove="tag">
+				<hr />
+				<a th:href="@{/estudio}" th:classappend="${#strings.startsWith(currentPath, '/estudio')} ? 'active'">
+					<i class="bi bi-cloud-arrow-up-fill"></i> <span th:text="#{nav.studio}"></span></a>
+				<a th:href="@{/telemetria}" th:classappend="${#strings.startsWith(currentPath, '/telemetria')} ? 'active'">
+					<i class="bi bi-graph-up-arrow"></i> <span th:text="#{nav.telemetry}"></span></a>
+			</div>
+			<div sec:authorize="hasAnyRole('MODERADOR','ADMINISTRADOR')" th:remove="tag">
+				<a th:href="@{/moderacao}" th:classappend="${#strings.startsWith(currentPath, '/moderacao')} ? 'active'">
+					<i class="bi bi-flag-fill"></i> <span th:text="#{nav.moderation}"></span></a>
+			</div>
+			<div sec:authorize="hasRole('ADMINISTRADOR')" th:remove="tag">
+				<a th:href="@{/admin}" th:classappend="${#strings.startsWith(currentPath, '/admin')} ? 'active'">
+					<i class="bi bi-gear-fill"></i> <span th:text="#{nav.admin}"></span></a>
+			</div>
+		</nav>
+	</aside>
+</body>
+
+</html>

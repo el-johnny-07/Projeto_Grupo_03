@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+
+<head>
+	<title th:text="#{nav.discover}">Início</title>
+</head>
+
+<body>
+	<section layout:fragment="corpo">
+		<h1 class="page-title" th:text="#{nav.discover}">Início</h1>
+		<div class="d-flex flex-wrap gap-2 mb-4">
+			<a class="btn btn-sm rounded-pill" th:classappend="${categoria == null} ? 'btn-light' : 'btn-outline-secondary'"
+				th:href="@{/explorar}" th:text="#{category.all}">Tudo</a>
+			<a class="btn btn-sm rounded-pill" th:classappend="${categoria != null and categoria.name() == 'MUSICA'} ? 'btn-light' : 'btn-outline-secondary'"
+				th:href="@{/explorar(categoria=MUSICA)}" th:text="#{category.music}">Músicas</a>
+			<a class="btn btn-sm rounded-pill" th:classappend="${categoria != null and categoria.name() == 'PODCAST'} ? 'btn-light' : 'btn-outline-secondary'"
+				th:href="@{/explorar(categoria=PODCAST)}" th:text="#{category.podcast}">Podcasts</a>
+		</div>
+
+		<div th:if="${categoria != null}">
+			<div th:replace="~{fragments/track :: shelf('home.results', ${resultados})}"></div>
+			<p th:if="${resultados.isEmpty()}" class="text-body-secondary" th:text="#{home.empty}"></p>
+		</div>
+		<div th:if="${categoria == null}">
+			<div th:replace="~{fragments/track :: shelf('home.recent', ${recentes})}"></div>
+			<div th:replace="~{fragments/track :: shelf('home.popular', ${maisOuvidas})}"></div>
+			<div th:replace="~{fragments/track :: shelf('home.followed', ${seguidos})}"></div>
+			<p th:if="${recentes.isEmpty()}" class="text-body-secondary" th:text="#{home.empty}"></p>
+		</div>
+	</section>
+</body>
+
+</html>

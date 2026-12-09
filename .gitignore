@@ -1,0 +1,11 @@
+# Build
+target/
+# Dados locais (uploads de áudio, backups, banco em arquivo)
+data/
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
+# Segredos locais
+.env

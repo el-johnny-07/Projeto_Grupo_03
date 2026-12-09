@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+
+<head>
+	<title th:text="#{nav.telemetry}">Estatísticas</title>
+</head>
+
+<body>
+	<section layout:fragment="corpo">
+		<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+			<div>
+				<h1 class="page-title m-0" th:text="#{telemetry.title}">Estatísticas</h1>
+				<small class="text-body-secondary" th:text="#{telemetry.hint}"></small>
+			</div>
+			<div class="btn-group btn-group-sm">
+				<a class="btn" th:classappend="${periodo == '24h'} ? 'btn-success' : 'btn-outline-secondary'" th:href="@{/telemetria(periodo='24h')}">24h</a>
+				<a class="btn" th:classappend="${periodo == 'total'} ? 'btn-success' : 'btn-outline-secondary'" th:href="@{/telemetria(periodo='total')}" th:text="#{telemetry.all}">Total</a>
+			</div>
+		</div>
+
+		<div class="row g-3 mb-4">
+			<div class="col-md-4"><div class="card card-body"><small class="text-body-secondary" th:text="#{telemetry.plays}"></small>
+				<div class="fs-2 fw-bold text-success" th:text="${stats.totalPlays}">0</div></div></div>
+			<div class="col-md-4"><div class="card card-body"><small class="text-body-secondary" th:text="#{telemetry.unique}"></small>
+				<div class="fs-2 fw-bold text-info" th:text="${stats.totalUniqueListeners}">0</div></div></div>
+			<div class="col-md-4"><div class="card card-body"><small class="text-body-secondary" th:text="#{telemetry.retention}"></small>
+				<div class="fs-2 fw-bold text-warning" th:text="|${stats.averageRetention}%|">0%</div></div></div>
+		</div>
+
+		<div class="card card-body">
+			<p th:if="${stats.tracks.isEmpty()}" class="text-body-secondary m-0" th:text="#{telemetry.none}"></p>
+			<div th:each="r : ${stats.tracks}" class="mb-3">
+				<div class="small fw-semibold" th:text="${r.title}"></div>
+				<div class="progress mb-1" style="height: 14px" th:title="#{telemetry.plays}">
+					<div class="progress-bar bg-success" role="progressbar"
+						th:style="|width: ${stats.maxPlays == 0 ? 0 : r.plays * 100 / stats.maxPlays}%|" th:text="${r.plays}"></div>
+				</div>
+				<div class="progress" style="height: 14px" th:title="#{telemetry.unique}">
+					<div class="progress-bar bg-info" role="progressbar"
+						th:style="|width: ${stats.maxPlays == 0 ? 0 : r.uniqueListeners * 100 / stats.maxPlays}%|" th:text="${r.uniqueListeners}"></div>
+				</div>
+			</div>
+		</div>
+	</section>
+</body>
+
+</html>

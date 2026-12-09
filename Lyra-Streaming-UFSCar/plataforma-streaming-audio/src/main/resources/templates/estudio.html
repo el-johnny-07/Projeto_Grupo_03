@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+
+<head>
+	<title th:text="#{nav.studio}">Publicar áudio</title>
+</head>
+
+<body>
+	<section layout:fragment="corpo">
+		<h1 class="page-title" th:text="#{studio.title}">Publicar áudio</h1>
+		<p class="text-body-secondary" th:text="#{studio.hint}"></p>
+
+		<form th:action="@{/estudio/publicar}" th:object="${trackUploadForm}" method="post" enctype="multipart/form-data" class="card card-body mb-4">
+			<div class="row g-3">
+				<div class="col-md-6">
+					<label class="form-label" for="audio" th:text="#{studio.audio}"></label>
+					<input id="audio" type="file" name="audio" class="form-control" accept=".wav,.flac,.mp3" required data-audio-file />
+				</div>
+				<div class="col-md-6">
+					<label class="form-label" for="cover" th:text="#{studio.cover}"></label>
+					<input id="cover" type="file" name="cover" class="form-control" accept="image/jpeg,image/png" />
+				</div>
+				<div class="col-md-4">
+					<label class="form-label" for="title" th:text="#{studio.track.title}"></label>
+					<input id="title" class="form-control" maxlength="255" th:field="*{title}" th:classappend="${#fields.hasErrors('title')} ? is-invalid" />
+					<div class="invalid-feedback" th:errors="*{title}"></div>
+				</div>
+				<div class="col-md-4">
+					<label class="form-label" for="category" th:text="#{studio.category}"></label>
+					<select id="category" class="form-select" th:field="*{category}">
+						<option value="MUSICA" th:text="#{category.music}"></option>
+						<option value="PODCAST" th:text="#{category.podcast}"></option>
+					</select>
+				</div>
+				<div class="col-md-4">
+					<label class="form-label" for="modality" th:text="#{studio.modality}"></label>
+					<select id="modality" class="form-select" th:field="*{modality}">
+						<option value="SINGLE">SINGLE</option><option value="EP">EP</option>
+						<option value="ALBUM">ALBUM</option><option value="PODCAST">PODCAST</option>
+					</select>
+				</div>
+				<div class="col-md-4">
+					<label class="form-label" for="authors" th:text="#{studio.authors}"></label>
+					<input id="authors" class="form-control" th:field="*{authors}" th:classappend="${#fields.hasErrors('authors')} ? is-invalid" />
+					<div class="invalid-feedback" th:errors="*{authors}"></div>
+				</div>
+				<div class="col-md-4">
+					<label class="form-label" for="genre" th:text="#{studio.genre}"></label>
+					<input id="genre" class="form-control" th:field="*{genre}" />
+				</div>
+				<div class="col-md-4">
+					<label class="form-label" for="tags" th:text="#{studio.tags}"></label>
+					<input id="tags" class="form-control" th:field="*{tags}" />
+				</div>
+				<div class="col-md-6" th:if="${!meusArtistas.isEmpty()}">
+					<label class="form-label" for="artistId" th:text="#{studio.artist}"></label>
+					<select id="artistId" class="form-select" th:field="*{artistId}">
+						<option value="" th:text="#{studio.artist.none}"></option>
+						<option th:each="a : ${meusArtistas}" th:value="${a.id}" th:text="${a.artisticName}"></option>
+					</select>
+				</div>
+				<div class="col-12">
+					<label class="form-label" for="description" th:text="#{studio.description}"></label>
+					<textarea id="description" rows="2" class="form-control" th:field="*{description}"></textarea>
+				</div>
+				<!-- Preenchidos automaticamente a partir do arquivo escolhido (js/player.js) e revalidados no servidor -->
+				<input type="hidden" th:field="*{audioFormat}" />
+				<input type="hidden" th:field="*{bitrateKbps}" />
+				<input type="hidden" th:field="*{durationSeconds}" />
+				<input type="hidden" th:field="*{releaseYear}" />
+				<div class="col-12 small text-body-secondary" id="audioInfo"></div>
+				<div class="col-12 text-danger small" th:if="${#fields.hasErrors('bitrateKbps') or #fields.hasErrors('durationSeconds')}"
+					th:text="#{studio.audio.reselect}"></div>
+				<div class="col-12"><button type="submit" class="btn btn-success" th:text="#{studio.publish}">Publicar</button></div>
+			</div>
+		</form>
+
+		<h2 class="h5" th:text="#{studio.mine}">Minhas publicações</h2>
+		<p th:if="${minhasFaixas.isEmpty()}" class="text-body-secondary small" th:text="#{studio.mine.none}"></p>
+		<div th:each="t : ${minhasFaixas}" class="card card-body mb-2 flex-row flex-wrap align-items-center justify-content-between gap-2">
+			<div><strong th:text="${t.title}"></strong>
+				<small class="text-body-secondary" th:text="|(${t.audioFormat} ${t.bitrateKbps}k · ${t.status})|"></small></div>
+			<div class="d-flex gap-2">
+				<form th:action="@{/estudio/{id}/renomear(id=${t.id})}" method="post" class="d-flex gap-1">
+					<input name="titulo" required maxlength="255" class="form-control form-control-sm" th:value="${t.title}" />
+					<button type="submit" class="btn btn-sm btn-outline-secondary" th:text="#{common.rename}">Renomear</button>
+				</form>
+				<form th:action="@{/estudio/{id}/remover(id=${t.id})}" method="post">
+					<button type="submit" class="btn btn-sm btn-outline-danger" th:text="#{common.remove}"
+						onclick="return confirm(this.dataset.confirm)" th:data-confirm="#{studio.remove.confirm}">Remover</button>
+				</form>
+			</div>
+		</div>
+	</section>
+</body>
+
+</html>

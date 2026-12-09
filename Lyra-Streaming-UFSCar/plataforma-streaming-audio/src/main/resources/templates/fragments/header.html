@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<header class="lyra-topbar" th:fragment="topbar">
+		<form class="lyra-search" th:action="@{/busca}" method="get" role="search">
+			<i class="bi bi-search" aria-hidden="true"></i>
+			<input type="search" name="q" th:aria-label="#{search.aria}" th:placeholder="#{search.placeholder}" />
+		</form>
+		<div class="d-flex align-items-center gap-2">
+			<button type="button" class="btn btn-sm btn-outline-secondary" id="themeToggle" th:title="#{header.theme}">
+				<i class="bi bi-circle-half"></i>
+			</button>
+			<a class="btn btn-sm btn-outline-secondary" data-hard th:href="@{''(lang=pt)}">PT</a>
+			<a class="btn btn-sm btn-outline-secondary" data-hard th:href="@{''(lang=en)}">EN</a>
+			<a class="btn btn-sm btn-success d-flex align-items-center gap-2" th:href="@{/conta}" th:if="${currentUser != null}">
+				<img th:if="${currentUser.profilePictureUrl != null}" th:src="@{${currentUser.profilePictureUrl}}" alt=""
+					class="rounded-circle" width="20" height="20" style="object-fit: cover" />
+				<span th:text="${#strings.arraySplit(currentUser.fullName, ' ')[0]}">Conta</span>
+			</a>
+			<form th:action="@{/logout}" method="post" data-hard class="m-0">
+				<button type="submit" class="btn btn-sm btn-outline-danger" th:title="#{header.logout}">
+					<i class="bi bi-box-arrow-right"></i>
+				</button>
+			</form>
+		</div>
+	</header>
+</body>
+
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+
+<head>
+	<title th:text="#{artist.new}">Novo artista</title>
+</head>
+
+<body>
+	<section layout:fragment="corpo">
+		<h1 class="page-title" th:text="#{artist.new}">Novo artista</h1>
+		<form th:action="@{/artistas/novo}" th:object="${artistForm}" method="post" class="row g-3" style="max-width: 640px">
+			<div class="col-12">
+				<label class="form-label" for="artisticName" th:text="#{artist.name}"></label>
+				<input id="artisticName" class="form-control" th:field="*{artisticName}" th:classappend="${#fields.hasErrors('artisticName')} ? is-invalid" />
+				<div class="invalid-feedback" th:errors="*{artisticName}"></div>
+			</div>
+			<div class="col-12">
+				<label class="form-label" for="genres" th:text="#{artist.genres}"></label>
+				<input id="genres" class="form-control" th:field="*{genres}" th:classappend="${#fields.hasErrors('genres')} ? is-invalid" />
+				<div class="invalid-feedback" th:errors="*{genres}"></div>
+			</div>
+			<div class="col-12">
+				<label class="form-label" for="biography" th:text="#{artist.bio}"></label>
+				<textarea id="biography" rows="3" class="form-control" th:field="*{biography}"></textarea>
+			</div>
+			<div class="col-12"><button type="submit" class="btn btn-success" th:text="#{common.save}">Salvar</button>
+				<a class="btn btn-outline-secondary" th:href="@{/artistas}" th:text="#{common.cancel}">Cancelar</a></div>
+		</form>
+	</section>
+</body>
+
+</html>
