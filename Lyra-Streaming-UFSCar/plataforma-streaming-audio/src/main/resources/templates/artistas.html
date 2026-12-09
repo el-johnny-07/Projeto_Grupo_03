@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+
+<head>
+	<title th:text="#{nav.artists}">Artistas</title>
+</head>
+
+<body>
+	<section layout:fragment="corpo">
+		<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+			<h1 class="page-title m-0" th:text="#{nav.artists}">Artistas e álbuns</h1>
+			<a sec:authorize="hasAnyRole('CRIADOR','ADMINISTRADOR')" class="btn btn-success btn-sm" th:href="@{/artistas/novo}">
+				<i class="bi bi-plus-circle-fill"></i> <span th:text="#{artist.new}"></span></a>
+		</div>
+
+		<p th:if="${artistas.isEmpty()}" class="text-body-secondary" th:text="#{artist.none}"></p>
+
+		<div th:if="${!artistas.isEmpty()}">
+			<div class="d-flex flex-wrap gap-2 mb-4">
+				<a th:each="a : ${artistas}" th:href="@{/artistas(id=${a.id})}" class="btn btn-sm"
+					th:classappend="${a.id == artista.id} ? 'btn-success' : 'btn-outline-secondary'"
+					th:text="|${a.artisticName} (${a.followersCount})|"></a>
+			</div>
+
+			<section class="card mb-4"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+				<div class="d-flex align-items-center gap-3">
+					<div th:class="|artist-avatar ${artista.photoUrl}|"
+						th:text="${#strings.toUpperCase(#strings.substring(artista.artisticName, 0, 2))}">AB</div>
+					<div>
+						<span class="small text-success" th:text="${artista.genres}"></span>
+						<h2 class="h4 m-0" th:text="${artista.artisticName}"></h2>
+						<p class="small text-body-secondary m-0" th:text="${artista.biography}"></p>
+					</div>
+				</div>
+				<form th:action="@{/artistas/{id}/seguir(id=${artista.id})}" method="post">
+					<button type="submit" class="btn btn-sm" th:classappend="${seguindo} ? 'btn-outline-success' : 'btn-success'"
+						th:text="${seguindo} ? #{artist.following} : #{artist.follow}"></button>
+				</form>
+			</div></section>
+
+			<div class="row g-3 mb-4">
+				<div class="col-lg-6" th:each="alb : ${albuns}">
+					<div class="card h-100"><div class="card-body" data-queue>
+						<span class="badge text-bg-secondary" th:text="|${alb.modality} · ${alb.releaseYear}|"></span>
+						<h3 class="h6 mt-1" th:text="${alb.title}"></h3>
+						<p class="small text-body-secondary" th:text="${alb.description}"></p>
+						<th:block th:each="t : ${faixasPorAlbum.get(alb.id)}"><div th:replace="~{fragments/track :: row(${t})}"></div></th:block>
+					</div></div>
+				</div>
+			</div>
+
+			<section class="card" th:if="${podeEditar}"><div class="card-body">
+				<h3 class="h6" th:text="#{album.new}">Novo álbum</h3>
+				<form th:action="@{/artistas/{id}/albuns(id=${artista.id})}" method="post" class="row g-2">
+					<div class="col-md-5"><input name="titulo" class="form-control" required maxlength="255" th:placeholder="#{album.title}" /></div>
+					<div class="col-md-3">
+						<select name="modalidade" class="form-select"><option>ALBUM</option><option>EP</option><option>SINGLE</option></select>
+					</div>
+					<div class="col-12 small">
+						<label class="me-3" th:each="t : ${faixasDoArtista}">
+							<input type="checkbox" name="faixas" th:value="${t.id}" checked /> <span th:text="${t.title}"></span>
+						</label>
+					</div>
+					<div class="col-12"><button class="btn btn-success btn-sm" type="submit" th:text="#{album.publish}">Publicar</button></div>
+				</form>
+			</div></section>
+		</div>
+	</section>
+</body>
+
+</html>

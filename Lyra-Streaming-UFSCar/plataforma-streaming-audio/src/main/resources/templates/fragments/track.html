@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<!-- Cartão de faixa. Os data-* são lidos pelo player (js/player.js). -->
+	<article th:fragment="card(track)" class="music-card"
+		th:data-track-id="${track.id}" th:data-title="${track.title}" th:data-authors="${track.authors}"
+		th:data-cover="${track.coverUrl}" th:data-duration="${track.durationSeconds}"
+		th:data-format="|${track.audioFormat} ${track.bitrateKbps} kbps|">
+		<button type="button" class="track-art js-play" th:classappend="${#strings.startsWith(track.coverUrl, 'grad-')} ? ${track.coverUrl}"
+			th:aria-label="|#{track.play} ${track.title}|">
+			<img th:if="${#strings.startsWith(track.coverUrl, '/imagens/')}" th:src="@{${track.coverUrl}}" alt="" loading="lazy" />
+			<span class="track-note" aria-hidden="true">♪</span>
+			<span class="track-play" aria-hidden="true"><i class="bi bi-play-fill"></i></span>
+		</button>
+		<div class="track-info">
+			<h3 th:text="${track.title}" th:title="${track.title}">Título</h3>
+			<p th:text="${track.authors}" th:title="${track.authors}">Autor</p>
+		</div>
+		<div class="dropdown track-menu">
+			<button type="button" class="btn btn-sm btn-link text-body p-0" data-bs-toggle="dropdown" aria-expanded="false"
+				th:aria-label="#{track.options}">⋯</button>
+			<ul class="dropdown-menu dropdown-menu-end">
+				<li><button type="button" class="dropdown-item js-enqueue" th:text="#{track.enqueue}"></button></li>
+				<li>
+					<form th:action="@{/biblioteca/favoritos/{id}(id=${track.id})}" method="post">
+						<button type="submit" class="dropdown-item"
+							th:text="${currentUser != null and currentUser.favoriteTrackIds.contains(track.id)} ? #{track.unfavorite} : #{track.favorite}"></button>
+					</form>
+				</li>
+				<li th:if="${minhasPlaylists != null and !minhasPlaylists.isEmpty()}">
+					<hr class="dropdown-divider" />
+				</li>
+				<li th:if="${minhasPlaylists != null and !minhasPlaylists.isEmpty()}"><h6 class="dropdown-header" th:text="#{track.addplaylist}"></h6></li>
+				<li th:each="pl : ${minhasPlaylists}" th:if="${minhasPlaylists != null}">
+					<form th:action="@{/biblioteca/playlists/{pid}/faixas(pid=${pl.id})}" method="post">
+						<input type="hidden" name="faixa" th:value="${track.id}" />
+						<button type="submit" class="dropdown-item" th:text="${pl.name}"></button>
+					</form>
+				</li>
+				<li><hr class="dropdown-divider" /></li>
+				<li><a class="dropdown-item" th:href="@{/denuncias/nova(faixa=${track.id})}" th:text="#{track.report}"></a></li>
+			</ul>
+		</div>
+	</article>
+
+	<!-- Linha compacta de faixa (listas de álbum, favoritos, playlist). -->
+	<div th:fragment="row(track)" class="d-flex align-items-center justify-content-between gap-2 py-1"
+		th:data-track-id="${track.id}" th:data-title="${track.title}" th:data-authors="${track.authors}"
+		th:data-cover="${track.coverUrl}" th:data-duration="${track.durationSeconds}"
+		th:data-format="|${track.audioFormat} ${track.bitrateKbps} kbps|">
+		<span class="text-truncate"><span th:text="${track.title}">Título</span>
+			<small class="text-body-secondary" th:text="|— ${track.authors}|"></small></span>
+		<span class="d-flex gap-1">
+			<button type="button" class="btn btn-sm btn-outline-secondary js-enqueue" th:title="#{track.enqueue}"><i class="bi bi-plus-lg"></i></button>
+			<button type="button" class="btn btn-sm btn-success js-play" th:title="#{track.play}"><i class="bi bi-play-fill"></i></button>
+		</span>
+	</div>
+
+	<!-- Prateleira de cartões. -->
+	<section th:fragment="shelf(titleKey, tracks)" th:if="${!tracks.isEmpty()}" class="mb-4">
+		<h2 class="h4 mb-2" th:text="#{${titleKey}}">Título</h2>
+		<div class="music-grid" data-queue>
+			<th:block th:each="t : ${tracks}"><div th:replace="~{fragments/track :: card(${t})}"></div></th:block>
+		</div>
+	</section>
+</body>
+
+</html>

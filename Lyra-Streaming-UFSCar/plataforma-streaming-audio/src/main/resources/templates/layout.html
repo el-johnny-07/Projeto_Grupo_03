@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${#locale.language}" data-bs-theme="dark">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="_csrf" th:content="${_csrf.token}" />
+	<meta name="_csrf_header" th:content="${_csrf.headerName}" />
+	<title layout:title-pattern="$CONTENT_TITLE · $LAYOUT_TITLE" th:text="#{app.name}">Lyra UFSCar</title>
+	<script>
+		(function () {
+			try {
+				var t = localStorage.getItem('lyra-theme');
+				if (t) document.documentElement.setAttribute('data-bs-theme', t);
+			} catch (e) { /* armazenamento indisponível */ }
+		})();
+	</script>
+	<link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet" />
+	<link th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}" rel="stylesheet" />
+	<link th:href="@{/css/style.css}" rel="stylesheet" />
+</head>
+
+<body>
+	<div class="lyra-shell">
+		<aside id="app-sidebar" class="lyra-sidebar" th:replace="~{fragments/sidebar :: sidebar}">
+			<span>menu</span>
+		</aside>
+
+		<div class="lyra-content">
+			<header th:replace="~{fragments/header :: topbar}">
+				<div>header</div>
+			</header>
+
+			<main id="app-content" class="lyra-viewport">
+				<div th:replace="~{fragments/alert :: alert}"></div>
+				<section layout:fragment="corpo">
+					<div>conteúdo principal das páginas</div>
+				</section>
+			</main>
+		</div>
+	</div>
+
+	<div th:replace="~{fragments/player :: player}"></div>
+
+	<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+	<script th:src="@{/js/player.js}"></script>
+</body>
+
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+
+<head>
+	<title th:text="#{report.title}">Denunciar faixa</title>
+</head>
+
+<body>
+	<section layout:fragment="corpo">
+		<h1 class="page-title" th:text="#{report.title}">Denunciar faixa</h1>
+		<p class="text-success" th:text="|${faixa.title} — ${faixa.authors}|"></p>
+		<form th:action="@{/denuncias}" th:object="${reportForm}" method="post" class="row g-3" style="max-width: 640px">
+			<input type="hidden" th:field="*{trackId}" />
+			<div class="col-12">
+				<label class="form-label" for="reason" th:text="#{report.reason}"></label>
+				<select id="reason" class="form-select" th:field="*{reason}">
+					<option th:value="#{report.reason.copyright}" th:text="#{report.reason.copyright}"></option>
+					<option th:value="#{report.reason.sample}" th:text="#{report.reason.sample}"></option>
+					<option th:value="#{report.reason.content}" th:text="#{report.reason.content}"></option>
+				</select>
+				<div class="text-danger small" th:errors="*{reason}"></div>
+			</div>
+			<div class="col-12">
+				<label class="form-label" for="description" th:text="#{report.description}"></label>
+				<textarea id="description" rows="4" class="form-control" th:field="*{description}" th:classappend="${#fields.hasErrors('description')} ? is-invalid"></textarea>
+				<div class="invalid-feedback" th:errors="*{description}"></div>
+			</div>
+			<div class="col-12"><button type="submit" class="btn btn-danger" th:text="#{report.submit}">Enviar</button>
+				<a class="btn btn-outline-secondary" th:href="@{/explorar}" th:text="#{common.cancel}">Cancelar</a></div>
+		</form>
+	</section>
+</body>
+
+</html>

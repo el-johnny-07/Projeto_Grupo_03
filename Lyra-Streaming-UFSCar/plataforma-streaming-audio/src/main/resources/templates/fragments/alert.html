@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+	<div th:fragment="alert" th:remove="tag">
+		<div th:if="${success != null}" class="alert alert-success alert-dismissible fade show" role="alert">
+			<i class="bi bi-check-lg"></i> <strong th:text="#{${success}}"></strong>
+			<button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{common.close}"></button>
+		</div>
+		<div th:if="${fail != null}" class="alert alert-danger alert-dismissible fade show" role="alert">
+			<i class="bi bi-exclamation-circle-fill"></i> <strong th:text="#{${fail}}"></strong>
+			<button type="button" class="btn-close" data-bs-dismiss="alert" th:aria-label="#{common.close}"></button>
+		</div>
+	</div>
+</body>
+
+</html>

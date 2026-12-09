@@ -1,0 +1,77 @@
+/* Lyra UFSCar — estilos complementares ao Bootstrap 5.3 (tema claro/escuro via data-bs-theme). */
+.min-w-0 { min-width: 0; }
+
+.grad-emerald { background: linear-gradient(135deg, #059669 0%, #10b981 55%, #0d9488 100%); }
+.grad-indigo  { background: linear-gradient(135deg, #4338ca 0%, #6366f1 55%, #0284c7 100%); }
+.grad-amber   { background: linear-gradient(135deg, #b45309 0%, #f59e0b 55%, #ea580c 100%); }
+.grad-rose    { background: linear-gradient(135deg, #be123c 0%, #f43f5e 55%, #9333ea 100%); }
+.grad-cyan    { background: linear-gradient(135deg, #0e7490 0%, #06b6d4 55%, #2563eb 100%); }
+.grad-violet  { background: linear-gradient(135deg, #5b21b6 0%, #8b5cf6 55%, #db2777 100%); }
+
+.brand-symbol { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 11px;
+  background: #39dc88; color: #082516; font-size: 23px; font-weight: 800; }
+.lyra-auth-page { min-height: 100vh; }
+
+/* Estrutura */
+.lyra-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 8px; padding: 8px 8px 120px; min-height: 100vh; }
+.lyra-sidebar { position: sticky; top: 8px; align-self: start; padding: 18px 12px; border-radius: 12px;
+  background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); min-height: calc(100vh - 136px); }
+.lyra-brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; padding: 4px 8px 20px;
+  color: var(--bs-body-color); text-decoration: none; }
+.lyra-nav { display: grid; gap: 3px; }
+.lyra-nav a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 8px; font-size: 14px;
+  font-weight: 600; color: var(--bs-secondary-color); text-decoration: none; }
+.lyra-nav a:hover, .lyra-nav a.active { color: var(--bs-body-color); background: var(--bs-tertiary-bg); }
+.lyra-nav a.active i { color: #39dc88; }
+.lyra-nav hr { margin: 8px 0; }
+.lyra-content { min-width: 0; border-radius: 12px; background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); }
+.lyra-topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 12px 24px; background: var(--bs-body-bg); border-radius: 12px 12px 0 0; }
+.lyra-search { display: flex; align-items: center; gap: 8px; width: min(420px, 100%); background: var(--bs-tertiary-bg);
+  border-radius: 999px; padding: 6px 14px; }
+.lyra-search input { border: 0; outline: 0; background: transparent; width: 100%; color: var(--bs-body-color); font-size: 14px; }
+.lyra-viewport { padding: 8px 24px 36px; min-height: 65vh; }
+.page-title { font-size: clamp(24px, 4vw, 36px); font-weight: 800; letter-spacing: -.04em; margin-bottom: 14px; }
+
+/* Cartões de faixa */
+.music-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.music-card { position: relative; min-width: 0; padding: 9px; border-radius: 12px; }
+.music-card:hover, .music-card:focus-within { background: var(--bs-tertiary-bg); }
+.track-art { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; overflow: hidden;
+  border: 0; border-radius: 9px; color: #fff; background-color: var(--bs-secondary-bg); padding: 0; }
+.track-art img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.track-note { font-size: clamp(30px, 5vw, 62px); opacity: .86; line-height: 1; }
+.track-art img + .track-note { display: none; }
+.track-play { position: absolute; right: 9px; bottom: 9px; display: grid; place-items: center; width: 38px; height: 38px;
+  border-radius: 50%; background: #39dc88; color: #082516; box-shadow: 0 3px 12px #0005; font-size: 18px; }
+.track-info { margin-top: 8px; padding-right: 25px; }
+.track-info h3, .track-info p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
+.track-info h3 { font-size: 13px; font-weight: 700; }
+.track-info p { font-size: 12px; color: var(--bs-secondary-color); margin-top: 2px; }
+.track-menu { position: absolute; right: 9px; bottom: 12px; }
+.track-menu form { margin: 0; }
+.music-card.is-playing .track-info h3 { color: #39dc88; }
+.artist-avatar { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; color: #fff;
+  font-size: 20px; font-weight: 800; flex-shrink: 0; }
+
+/* Player */
+.lyra-player { position: fixed; z-index: 1040; left: 0; right: 0; bottom: 0; padding: 8px 18px 10px;
+  background: var(--bs-body-bg); border-top: 1px solid var(--bs-border-color); }
+.lyra-player-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 1.4fr) minmax(160px, 1fr); gap: 16px; align-items: center; }
+.player-cover { width: 48px; height: 48px; border-radius: 10px; display: grid; place-items: center; color: #fff;
+  background-size: cover; background-position: center; flex-shrink: 0; }
+
+@media (max-width: 900px) {
+  .lyra-shell { grid-template-columns: 170px minmax(0, 1fr); }
+  .lyra-topbar, .lyra-viewport { padding-inline: 14px; }
+}
+@media (max-width: 650px) {
+  .lyra-shell { display: block; padding: 0 0 170px; }
+  .lyra-sidebar { position: static; min-height: 0; padding: 8px; }
+  .lyra-nav { display: flex; overflow-x: auto; }
+  .lyra-nav a { white-space: nowrap; padding: 7px 8px; gap: 5px; }
+  .lyra-brand { padding: 4px 6px 8px; }
+  .lyra-topbar { flex-wrap: wrap; padding: 9px; }
+  .lyra-viewport { padding: 4px 9px 20px; }
+  .lyra-player-inner { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}

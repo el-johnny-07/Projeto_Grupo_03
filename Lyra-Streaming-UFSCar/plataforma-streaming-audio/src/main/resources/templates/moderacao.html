@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+
+<head>
+	<title th:text="#{nav.moderation}">Moderação</title>
+</head>
+
+<body>
+	<section layout:fragment="corpo">
+		<h1 class="page-title" th:text="#{moderation.title}">Moderação</h1>
+		<p class="text-body-secondary small" th:text="#{moderation.hint}"></p>
+		<p th:if="${denuncias.isEmpty()}" class="text-body-secondary" th:text="#{moderation.none}"></p>
+
+		<div th:each="d : ${denuncias}" class="card mb-3"><div class="card-body">
+			<div class="d-flex justify-content-between mb-2">
+				<span class="badge" th:classappend="${d.status.name() == 'PENDENTE'} ? 'text-bg-warning' : 'text-bg-secondary'" th:text="${d.status}"></span>
+				<small class="text-body-secondary" th:text="${#strings.replace(#strings.substring(d.createdAt.toString(), 0, 16), 'T', ' ')}"></small>
+			</div>
+			<h2 class="h6" th:text="|${d.trackTitle} — ${d.creatorName}|"></h2>
+			<p class="small"><strong th:text="|${d.reason}:|"></strong> <span th:text="${d.description}"></span></p>
+			<form th:if="${d.status.name() == 'PENDENTE'}" th:action="@{/moderacao/{id}/decidir(id=${d.id})}" method="post">
+				<textarea name="parecer" rows="2" maxlength="1000" class="form-control mb-2" th:placeholder="#{moderation.opinion}"></textarea>
+				<button type="submit" name="decisao" value="SUSPENDER" class="btn btn-danger btn-sm" th:text="#{moderation.suspend}">Suspender</button>
+				<button type="submit" name="decisao" value="INDEFERIR" class="btn btn-success btn-sm" th:text="#{moderation.dismiss}">Indeferir</button>
+			</form>
+			<p th:if="${d.status.name() != 'PENDENTE'}" class="small text-body-secondary m-0">
+				<strong th:text="#{moderation.opinion.label}"></strong> <span th:text="${d.technicalOpinion}"></span></p>
+		</div></div>
+	</section>
+</body>
+
+</html>
