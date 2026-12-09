@@ -1,0 +1,15 @@
+# Sobe o MySQL usado pela aplicação:  docker compose up -d
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: lyra-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: lyra
+    ports:
+      - "3306:3306"
+    volumes:
+      - lyra-mysql-data:/var/lib/mysql
+volumes:
+  lyra-mysql-data:
