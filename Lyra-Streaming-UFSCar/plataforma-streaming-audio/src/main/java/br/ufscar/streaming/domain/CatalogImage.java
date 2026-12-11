@@ -1,5 +1,6 @@
 package br.ufscar.streaming.domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
@@ -16,6 +17,7 @@ public class CatalogImage {
     private int width;
     private int height;
     @Lob
+    @Column(length = 16_777_215)
     private byte[] bytes;
 
     protected CatalogImage() {}

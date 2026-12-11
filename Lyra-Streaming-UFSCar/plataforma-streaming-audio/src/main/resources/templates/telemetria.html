@@ -31,14 +31,25 @@
 		<div class="card card-body">
 			<p th:if="${stats.tracks.isEmpty()}" class="text-body-secondary m-0" th:text="#{telemetry.none}"></p>
 			<div th:each="r : ${stats.tracks}" class="mb-3">
-				<div class="small fw-semibold" th:text="${r.title}"></div>
-				<div class="progress mb-1" style="height: 14px" th:title="#{telemetry.plays}">
-					<div class="progress-bar bg-success" role="progressbar"
-						th:style="|width: ${stats.maxPlays == 0 ? 0 : r.plays * 100 / stats.maxPlays}%|" th:text="${r.plays}"></div>
+				<div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-1">
+					<span class="small fw-semibold" th:text="${r.title}"></span>
+					<small class="text-body-secondary">
+						<span class="text-success fw-semibold" th:text="${r.plays}">0</span>
+						<span th:text="#{telemetry.plays}"></span>
+						·
+						<span class="text-info fw-semibold" th:text="${r.uniqueListeners}">0</span>
+						<span th:text="#{telemetry.unique}"></span>
+					</small>
 				</div>
-				<div class="progress" style="height: 14px" th:title="#{telemetry.unique}">
+				<div class="progress mb-1" style="height: 16px" th:title="#{telemetry.plays}">
+					<div class="progress-bar bg-success" role="progressbar"
+						th:style="|width: ${stats.maxPlays == 0 or r.plays == 0 ? 0 : (r.plays * 100 / stats.maxPlays < 3 ? 3 : r.plays * 100 / stats.maxPlays)}%|"
+						th:text="${r.plays > 0 ? r.plays : ''}"></div>
+				</div>
+				<div class="progress" style="height: 16px" th:title="#{telemetry.unique}">
 					<div class="progress-bar bg-info" role="progressbar"
-						th:style="|width: ${stats.maxPlays == 0 ? 0 : r.uniqueListeners * 100 / stats.maxPlays}%|" th:text="${r.uniqueListeners}"></div>
+						th:style="|width: ${stats.maxPlays == 0 or r.uniqueListeners == 0 ? 0 : (r.uniqueListeners * 100 / stats.maxPlays < 3 ? 3 : r.uniqueListeners * 100 / stats.maxPlays)}%|"
+						th:text="${r.uniqueListeners > 0 ? r.uniqueListeners : ''}"></div>
 				</div>
 			</div>
 		</div>
