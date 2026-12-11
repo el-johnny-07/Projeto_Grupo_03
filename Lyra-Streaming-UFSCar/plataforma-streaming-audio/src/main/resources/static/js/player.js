@@ -219,12 +219,16 @@
       return res.text().then(function (html) {
         var doc = new DOMParser().parseFromString(html, 'text/html');
         var content = doc.querySelector('#app-content');
-        if (!content) { location.href = res.url; return; } // login/erro: outra estrutura de página
+        var posted = (opts.method || 'GET').toUpperCase() === 'POST';
+        if (!content) {
+          if (posted && !res.redirected) { document.open(); document.write(html); document.close(); }
+          else { location.href = res.url; }
+          return;
+        }
         document.title = doc.title;
         var side = doc.querySelector('#app-sidebar');
         if (side && $('#app-sidebar')) $('#app-sidebar').replaceWith(document.importNode(side, true));
         $('#app-content').replaceWith(document.importNode(content, true));
-        var posted = (opts.method || 'GET').toUpperCase() === 'POST';
         if (push !== false && (!posted || res.redirected)) history.pushState({}, '', res.url);
         window.scrollTo(0, 0);
         markPlaying();
